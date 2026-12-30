@@ -121,14 +121,19 @@ def plot_metrics_and_runs(
         run_name_plot = run_name_plot + " "*space_mult
         
         # Extract all the data for a specific set of metrics
-        history = pd.DataFrame([i for i in project_run.scan_history(page_size=last_step_num)])
-        
-        # Get all keys we want to plot plus the step
-        history = history[desired_metrics + ["_step"]]
+        # for all the keys we care about
+        available = set(project_run.summary.keys())
+        for met in desired_metrics:
+            assert met in available, f"Metric \"{met}\" not a wandb key for this project."
+
+        histories = {
+            var: pd.DataFrame([i for i in project_run.scan_history(keys=[var] + ["_step"], page_size=last_step_num)])
+            for var in desired_metrics
+        }
         
         # Add graphs for each variable
         for var, transform, n_step_avg, metric_comparison in zip(desired_metrics, transforms, metric_n_step_avgs, metric_comparisons):
-            data_ = history[["_step", var]]
+            data_ = histories[var][["_step", var]]
             data_ = data_[~data_[var].isna()]
             figs[var].append(
                 go.Scatter(
@@ -231,7 +236,7 @@ def plot_metrics_and_runs(
             paper_bgcolor='rgb(255, 255, 255)',
             plot_bgcolor='rgb(255, 255, 255)',
             # Margin
-            margin=dict(l=75, r=30, t=25, b=70, pad=4),
+            margin=dict(l=85, r=30, t=25, b=70, pad=4),
             overwrite=True,
         )
         
@@ -239,6 +244,7 @@ def plot_metrics_and_runs(
         fig.update_annotations(font_size=30)
         fig.update_annotations(font_color="#000000")
         fig.update_annotations(font_weight="bold")
+        fig.update_annotations(selector=dict(text=var_name), xshift=-50)
         
         if not os.path.exists(dir_):
             os.makedirs(dir_)
