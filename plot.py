@@ -258,7 +258,7 @@ def plot_metrics_and_runs(
         num_metrics = len(metrics)
 
         # Create table
-        table_str = "\\begin{table}[htbp]\n\\centering\n\\begin{tabular}{" +\
+        table_str = "\\begin{table}[H]\n\\centering\n\\begin{tabular}{" +\
                 f"l|{'l'*num_metrics}" +\
                 "}\n  \\toprule\n  Model & " +\
                 f"{' & '.join([m.metric_name_plot for m in metrics])}" +\
